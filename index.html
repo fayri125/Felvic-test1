@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Visiting Hours - Sunrise Care Home</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#2B3A32" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#EFF0E6; --ink:#2B3A32; --card:#FDFCF6; --chip:#EFEAD9;
+    --accent:#4E6E58; --muted:#8A8272; --gold:#8A6D4B; --line:#EDE7D6;
+    --err:#A6473B;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);font-family:'Inter',sans-serif;color:var(--ink);}
+  header{background:var(--ink);padding:40px 24px 32px;}
+  header p.eyebrow{color:#9FB39C;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.25em;text-transform:uppercase;margin:0 0 8px;}
+  header h1{color:#F6F4EA;font-family:'Fraunces',serif;font-size:34px;margin:0;}
+  header p.sub{color:#C7D2C1;font-size:14px;margin-top:8px;}
+  main{padding:0 18px 60px;margin-top:-16px;}
+  section{background:var(--card);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,0.04);}
+  h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--gold);font-family:'IBM Plex Mono',monospace;margin:0 0 12px;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{border:none;border-radius:999px;padding:9px 14px;font-size:14px;background:var(--chip);color:var(--ink);cursor:pointer;}
+  .chip.active{background:var(--accent);color:var(--card);}
+  .days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;}
+  .day{flex:0 0 auto;border:none;border-radius:12px;padding:10px 12px;text-align:center;background:var(--chip);color:var(--ink);cursor:pointer;}
+  .day.active{background:var(--accent);color:var(--card);}
+  .day .dow{font-size:10px;text-transform:uppercase;opacity:.8;}
+  .day .num{font-family:'IBM Plex Mono',monospace;font-weight:500;}
+  .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .slot{border:none;border-radius:10px;padding:10px 0;font-family:'IBM Plex Mono',monospace;font-size:14px;background:var(--chip);color:var(--ink);cursor:pointer;}
+  .slot.active{background:var(--accent);color:var(--card);}
+  .slot.disabled{background:#F1EEE2;color:#B8AF9B;text-decoration:line-through;cursor:not-allowed;}
+  .hint{font-size:12px;color:#B8AF9B;margin-top:8px;}
+  input{width:100%;padding:11px 12px;border-radius:10px;border:none;background:#F6F4EA;color:var(--ink);font-size:14px;margin-bottom:10px;font-family:'Inter',sans-serif;}
+  input:focus{outline:2px solid var(--accent);}
+  .btn{width:100%;padding:13px 0;border:none;border-radius:12px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:500;cursor:pointer;}
+  .error{color:var(--err);font-size:13px;margin:6px 0;}
+  ul.visits{list-style:none;margin:0;padding:0;}
+  ul.visits li{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;}
+  ul.visits li:last-child{border-bottom:none;}
+  ul.visits .who p{margin:0;}
+  ul.visits .who p.sub{color:var(--muted);font-size:12.5px;}
+  ul.visits .when{text-align:right;font-family:'IBM Plex Mono',monospace;color:var(--accent);}
+  .empty{color:var(--muted);font-size:14px;}
+
+  .overlay{position:fixed;inset:0;background:rgba(38,44,36,0.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:50;}
+  .overlay.show{display:flex;}
+  .pass{width:100%;max-width:360px;}
+  .pass-card{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid #D9D2BE;box-shadow:0 20px 40px rgba(0,0,0,.25);}
+  .pass-head{background:var(--accent);padding:22px 24px 18px;}
+  .pass-head .eyebrow{color:#DCE8D9;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;margin:0 0 4px;}
+  .pass-head h3{color:var(--card);font-family:'Fraunces',serif;font-size:24px;margin:0;}
+  .pass-body{padding:20px 24px;border-top:2px dashed #C9BFA5;position:relative;}
+  .pass-row{display:flex;justify-content:space-between;padding:6px 0;font-size:15px;}
+  .pass-row .label{font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.04em;}
+  .pass-id{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);}
+  .pass-id .label{font-size:11px;text-transform:uppercase;color:var(--gold);font-family:'IBM Plex Mono',monospace;}
+  .pass-id .val{font-family:'IBM Plex Mono',monospace;font-size:18px;}
+  .pass-close{margin-top:14px;width:100%;padding:13px 0;border:none;border-radius:12px;background:var(--ink);color:var(--bg);font-size:15px;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">Sunrise Care Home</p>
+  <h1>Visiting Hours</h1>
+  <p class="sub">Book a time to see your family member. Front desk will have your pass ready.</p>
+</header>
+
+<main>
+  <section>
+    <h2>1 &middot; Who are you visiting</h2>
+    <div class="chips" id="residentChips"></div>
+  </section>
+
+  <section>
+    <h2>2 &middot; Pick a day</h2>
+    <div class="days" id="dayPicker"></div>
+  </section>
+
+  <section>
+    <h2>3 &middot; Pick a time</h2>
+    <div class="slots" id="slotGrid"></div>
+    <p class="hint" id="slotHint" style="display:none;">Pick a resident first to see open slots.</p>
+  </section>
+
+  <section>
+    <h2>4 &middot; Your details</h2>
+    <input id="visitorName" placeholder="Your name" />
+    <input id="relation" placeholder="Relation (e.g. Daughter, Son)" />
+    <input id="phone" placeholder="Phone number" />
+    <p class="error" id="errorMsg" style="display:none;"></p>
+    <button class="btn" id="confirmBtn">Confirm visit</button>
+  </section>
+
+  <section>
+    <h2>Upcoming visits</h2>
+    <ul class="visits" id="visitsList"></ul>
+    <p class="empty" id="emptyMsg" style="display:none;">No visits booked yet. Yours could be the first.</p>
+  </section>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="pass">
+    <div class="pass-card">
+      <div class="pass-head">
+        <p class="eyebrow">Visitor Pass</p>
+        <h3>Sunrise Care Home</h3>
+      </div>
+      <div class="pass-body" id="passBody"></div>
+    </div>
+    <button class="pass-close" id="passClose">Done</button>
+  </div>
+</div>
+
+<script>
+const RESIDENTS = ["Krishnamurthy Rao","Lakshmi Devi","Basavaraj Patil","Saraswati Iyer","Manjunath Gowda"];
+const SLOTS = ["09:00","10:00","11:00","15:00","16:00","17:00"];
+
+let state = { resident:null, dateKey:null, time:null };
+let bookings = JSON.parse(localStorage.getItem("vh_bookings") || "[]");
+
+function fmtKey(d){ return d.toISOString().slice(0,10); }
+function fmtLabel(d){ return d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"}); }
+function next7Days(){
+  const out=[]; const today=new Date(); today.setHours(0,0,0,0);
+  for(let i=0;i<7;i++){ const d=new Date(today); d.setDate(today.getDate()+i); out.push(d); }
+  return out;
+}
+const DAYS = next7Days();
+state.dateKey = fmtKey(DAYS[0]);
+
+function renderResidents(){
+  const el = document.getElementById("residentChips");
+  el.innerHTML = "";
+  RESIDENTS.forEach(r=>{
+    const b = document.createElement("button");
+    b.className = "chip" + (state.resident===r ? " active":"");
+    b.textContent = r;
+    b.onclick = ()=>{ state.resident=r; state.time=null; renderAll(); };
+    el.appendChild(b);
+  });
+}
+
+function renderDays(){
+  const el = document.getElementById("dayPicker");
+  el.innerHTML = "";
+  DAYS.forEach(d=>{
+    const key = fmtKey(d);
+    const b = document.createElement("button");
+    b.className = "day" + (state.dateKey===key ? " active":"");
+    b.innerHTML = `<div class="dow">${d.toLocaleDateString("en-IN",{weekday:"short"})}</div><div class="num">${d.getDate()}</div>`;
+    b.onclick = ()=>{ state.dateKey=key; state.time=null; renderAll(); };
+    el.appendChild(b);
+  });
+}
+
+function renderSlots(){
+  const el = document.getElementById("slotGrid");
+  const hint = document.getElementById("slotHint");
+  el.innerHTML = "";
+  hint.style.display = state.resident ? "none" : "block";
+  const taken = new Set(bookings.filter(b=>b.resident===state.resident && b.date===state.dateKey).map(b=>b.time));
+  SLOTS.forEach(s=>{
+    const disabled = state.resident && taken.has(s);
+    const b = document.createElement("button");
+    b.className = "slot" + (disabled ? " disabled" : (state.time===s ? " active":""));
+    b.textContent = s;
+    if(disabled){ b.disabled = true; } else { b.onclick = ()=>{ state.time=s; renderAll(); }; }
+    el.appendChild(b);
+  });
+}
+
+function renderVisits(){
+  const el = document.getElementById("visitsList");
+  const empty = document.getElementById("emptyMsg");
+  const todayKey = fmtKey(new Date());
+  const upcoming = bookings.filter(b=>b.date>=todayKey).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  el.innerHTML = "";
+  empty.style.display = upcoming.length ? "none" : "block";
+  upcoming.forEach(b=>{
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <div class="who"><p>${b.resident}</p><p class="sub">${b.visitorName} &middot; ${b.relation}</p></div>
+      <div class="when"><div>${fmtLabel(new Date(b.date))}</div><div>${b.time}</div></div>
+    `;
+    el.appendChild(li);
+  });
+}
+
+function renderAll(){
+  renderResidents();
+  renderDays();
+  renderSlots();
+  renderVisits();
+}
+
+function showError(msg){
+  const e = document.getElementById("errorMsg");
+  e.textContent = msg;
+  e.style.display = "block";
+}
+function clearError(){
+  document.getElementById("errorMsg").style.display = "none";
+}
+
+document.getElementById("confirmBtn").onclick = ()=>{
+  clearError();
+  const visitorName = document.getElementById("visitorName").value.trim();
+  const relation = document.getElementById("relation").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+
+  if(!state.resident) return showError("Select who you're visiting.");
+  if(!state.time) return showError("Select a visiting time.");
+  if(!visitorName) return showError("Enter your name.");
+  if(!phone) return showError("Enter your phone number.");
+
+  const booking = {
+    id: "VP-" + Math.random().toString(36).slice(2,8).toUpperCase(),
+    resident: state.resident,
+    date: state.dateKey,
+    time: state.time,
+    visitorName,
+    relation: relation || "Family",
+    phone
+  };
+  bookings.push(booking);
+  localStorage.setItem("vh_bookings", JSON.stringify(bookings));
+
+  document.getElementById("visitorName").value = "";
+  document.getElementById("relation").value = "";
+  document.getElementById("phone").value = "";
+  state.time = null;
+
+  showPass(booking);
+  renderAll();
+};
+
+function showPass(b){
+  const body = document.getElementById("passBody");
+  body.innerHTML = `
+    <div class="pass-row"><span class="label">Visiting</span><span>${b.resident}</span></div>
+    <div class="pass-row"><span class="label">Date</span><span>${fmtLabel(new Date(b.date))}</span></div>
+    <div class="pass-row"><span class="label">Time</span><span>${b.time}</span></div>
+    <div class="pass-row"><span class="label">Visitor</span><span>${b.visitorName}</span></div>
+    <div class="pass-row"><span class="label">Relation</span><span>${b.relation}</span></div>
+    <div class="pass-id"><div class="label">Pass No.</div><div class="val">${b.id}</div></div>
+  `;
+  document.getElementById("overlay").classList.add("show");
+}
+document.getElementById("passClose").onclick = ()=>{
+  document.getElementById("overlay").classList.remove("show");
+};
+
+renderAll();
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("service-worker.js").catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
